@@ -1,0 +1,38 @@
+<footer class="footer">
+    <div class="footer-inner">
+        <div>
+            <div class="footer-brand">ReelAI</div>
+            <p class="footer-tagline">An AI-powered recommendation engine that learns what you love and finds your next favorite film.</p>
+        </div>
+        <div class="footer-cols">
+            <div class="footer-col">
+                <h4>Explore</h4>
+                <a href="{% url 'movies:home' %}">Home</a>
+                <a href="{% url 'movies:search' %}">Browse Movies</a>
+                {% if user.is_authenticated %}<a href="{% url 'movies:recommendations' %}">For You</a>{% endif %}
+            </div>
+            <div class="footer-col">
+                <h4>Your Account</h4>
+                {% if user.is_authenticated %}
+                <a href="{% url 'movies:favorites' %}">Favorites</a>
+                <a href="{% url 'movies:watch_later' %}">Watch Later</a>
+                <a href="{% url 'movies:history' %}">History</a>
+                <a href="{% url 'accounts:profile' %}">Profile</a>
+                {% else %}
+                <a href="{% url 'accounts:login' %}">Sign In</a>
+                <a href="{% url 'accounts:register' %}">Create Account</a>
+                {% endif %}
+            </div>
+            <div class="footer-col">
+                <h4>Project</h4>
+                <a href="#">TF-IDF + Cosine Similarity</a>
+                <a href="#">Built with Django</a>
+                <a href="#">Open Source</a>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>&copy; {% now "Y" %} ReelAI. Built as a portfolio project.</span>
+        <span>Powered by scikit-learn &amp; Django</span>
+    </div>
+</footer>

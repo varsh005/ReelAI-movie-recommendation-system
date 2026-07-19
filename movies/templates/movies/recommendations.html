@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}For You - ReelAI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/movie.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+    <div class="page-header">
+        <h1>Recommended For You <span class="ai-badge">✨ AI Powered</span></h1>
+        <p>Personalized picks generated with TF-IDF + Cosine Similarity based on your favorites and watch history.</p>
+    </div>
+
+    {% if not has_history %}
+    <div class="reco-banner">
+        <div>
+            <h3>Your recommendations aren't personalized yet</h3>
+            <p>Favorite or watch a few movies and we'll tailor picks specifically for your taste.</p>
+        </div>
+        <a href="{% url 'movies:search' %}" class="btn btn-accent">Browse Movies</a>
+    </div>
+    {% endif %}
+
+    {% if recommended %}
+    <div class="movie-grid">
+        {% for movie in recommended %}
+            {% include 'movies/_movie_card.html' %}
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="icon">✨</div>
+        <h3>No recommendations yet</h3>
+        <p>Start exploring movies so ReelAI can learn what you like.</p>
+        <a href="{% url 'movies:search' %}" class="btn btn-outline">Explore Catalog</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

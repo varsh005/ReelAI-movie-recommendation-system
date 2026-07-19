@@ -1,0 +1,28 @@
+{% load static %}
+<div class="movie-card">
+    <a href="{% url 'movies:details' movie.id %}">
+        <div class="poster-wrap">
+            {% if movie.poster_url %}
+            <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" loading="lazy">
+            {% else %}
+            <img src="{% static 'images/default-poster.svg' %}" alt="{{ movie.title }}" loading="lazy">
+            {% endif %}
+            <span class="rating-pill">★ {{ movie.rating }}</span>
+            <div class="hover-overlay">
+                <div class="hover-actions">
+                    {% if user.is_authenticated %}
+                    <form action="{% url 'movies:toggle_favorite' movie.id %}" method="post" onclick="event.stopPropagation();">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.path }}">
+                        <button type="submit" class="mini-btn {% if movie.id in user_favorite_ids %}fav-active{% endif %}" title="Toggle favorite">♥</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="card-info">
+            <div class="card-title">{{ movie.title }}</div>
+            <div class="card-meta">{{ movie.release_year }} &middot; {{ movie.genre_list|slice:":2"|join:", " }}</div>
+        </div>
+    </a>
+</div>

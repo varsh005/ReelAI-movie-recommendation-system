@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My Favorites - ReelAI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/movie.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+    <div class="page-header">
+        <h1>My Favorites</h1>
+        <p>Movies you've marked with ♥ &mdash; {{ favorites.count }} total.</p>
+    </div>
+
+    {% if favorites %}
+    <div class="list-grid">
+        {% for fav in favorites %}
+        <div class="list-card">
+            <div class="remove-form">
+                <form action="{% url 'movies:toggle_favorite' fav.movie.id %}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{% url 'movies:favorites' %}">
+                    <button type="submit" class="remove-btn" title="Remove from favorites">✕</button>
+                </form>
+            </div>
+            {% with movie=fav.movie %}
+                {% include 'movies/_movie_card.html' %}
+            {% endwith %}
+            <div class="added-date">Added {{ fav.added_at|date:"M d, Y" }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="icon">♡</div>
+        <h3>No favorites yet</h3>
+        <p>Tap the heart icon on any movie to add it here.</p>
+        <a href="{% url 'movies:search' %}" class="btn btn-outline">Browse Movies</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

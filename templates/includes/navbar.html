@@ -1,0 +1,53 @@
+{% load static %}
+<nav class="navbar" id="mainNavbar">
+    <div class="navbar-left">
+        <a href="{% url 'movies:home' %}" class="brand">Reel<span>AI</span></a>
+        <ul class="nav-links">
+            <li><a href="{% url 'movies:home' %}">Home</a></li>
+            <li><a href="{% url 'movies:search' %}">Browse</a></li>
+            {% if user.is_authenticated %}
+            <li><a href="{% url 'movies:recommendations' %}">For You</a></li>
+            <li><a href="{% url 'movies:favorites' %}">Favorites</a></li>
+            <li><a href="{% url 'movies:watch_later' %}">Watch Later</a></li>
+            {% endif %}
+        </ul>
+    </div>
+
+    <div class="navbar-right">
+        <form action="{% url 'movies:search' %}" method="get" class="nav-search-form">
+            <input type="text" name="q" class="nav-search-input" placeholder="Search movies, actors, genres..." autocomplete="off">
+        </form>
+
+        {% if user.is_authenticated %}
+        <div class="user-menu" tabindex="0">
+            <button class="avatar-btn">
+                {% if user.profile.avatar %}
+                    <img src="{{ user.profile.avatar_url }}" alt="{{ user.username }}">
+                {% else %}
+                    {{ user.username|first|upper }}
+                {% endif %}
+            </button>
+            <div class="dropdown-menu">
+                <a href="{% url 'accounts:profile' %}">👤 Profile</a>
+                <a href="{% url 'movies:recommendations' %}">✨ For You</a>
+                <a href="{% url 'movies:favorites' %}">❤️ Favorites</a>
+                <a href="{% url 'movies:watch_later' %}">🕐 Watch Later</a>
+                <a href="{% url 'movies:history' %}">🕓 History</a>
+                {% if user.is_staff %}
+                <a href="{% url 'admin:index' %}">⚙️ Admin Panel</a>
+                {% endif %}
+                <div class="dropdown-divider"></div>
+                <form action="{% url 'accounts:logout' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit">🚪 Logout</button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <a href="{% url 'accounts:login' %}" class="btn-auth ghost">Sign In</a>
+        <a href="{% url 'accounts:register' %}" class="btn-auth primary">Sign Up</a>
+        {% endif %}
+
+        <button class="mobile-menu-toggle">☰</button>
+    </div>
+</nav>

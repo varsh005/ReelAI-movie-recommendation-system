@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}ReelAI - Discover Your Next Favorite Movie{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/home.css' %}">{% endblock %}
+
+{% block content %}
+{% if hero_movie %}
+<section class="hero" style="background-image: url('{{ hero_movie.poster_url }}');">
+    <div class="hero-content">
+        <span class="hero-badge">🔥 Trending Now</span>
+        <h1 class="hero-title">{{ hero_movie.title }}</h1>
+        <div class="hero-meta">
+            <span class="rating-badge">★ {{ hero_movie.rating }}</span>
+            <span>{{ hero_movie.release_year }}</span>
+            <span>{{ hero_movie.runtime }} min</span>
+            <span>{{ hero_movie.genre_list|slice:":3"|join:", " }}</span>
+        </div>
+        <p class="hero-overview">{{ hero_movie.overview }}</p>
+        <div class="hero-actions">
+            <a href="{% url 'movies:details' hero_movie.id %}" class="btn btn-primary">▶ View Details</a>
+            {% if user.is_authenticated %}
+            <form action="{% url 'movies:toggle_watch_later' hero_movie.id %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-secondary">+ Watch Later</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="rows-section">
+    {% if user.is_authenticated and recommended %}
+    <div class="movie-row">
+        <div class="row-header">
+            <h2>Recommended For You <span class="ai-badge">✨ AI Picks</span></h2>
+            <a href="{% url 'movies:recommendations' %}">See all &rarr;</a>
+        </div>
+        <div class="row-scroll">
+            {% for movie in recommended %}
+                {% include 'movies/_movie_card.html' %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="movie-row">
+        <div class="row-header">
+            <h2>Trending Now</h2>
+            <a href="{% url 'movies:search' %}?sort=rating">See all &rarr;</a>
+        </div>
+        <div class="row-scroll">
+            {% for movie in trending %}
+                {% include 'movies/_movie_card.html' %}
+            {% endfor %}
+        </div>
+    </div>
+
+    {% for row in genre_rows %}
+    <div class="movie-row">
+        <div class="row-header">
+            <h2>{{ row.genre }}</h2>
+            <a href="{% url 'movies:search' %}?genre={{ row.genre }}">See all &rarr;</a>
+        </div>
+        <div class="row-scroll">
+            {% for movie in row.movies %}
+                {% include 'movies/_movie_card.html' %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</section>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/home.js' %}"></script>{% endblock %}

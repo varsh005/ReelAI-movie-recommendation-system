@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Watch History - ReelAI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/movie.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+    <div class="page-header">
+        <h1>Watch History</h1>
+        <p>Movies you've recently viewed &mdash; {{ history.count }} total.</p>
+    </div>
+
+    {% if history %}
+    <div class="history-toolbar">
+        <form action="{% url 'movies:clear_history' %}" method="post" onsubmit="return confirm('Clear your entire watch history?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline btn-sm">🗑 Clear History</button>
+        </form>
+    </div>
+    <div class="list-grid">
+        {% for entry in history %}
+        <div class="list-card">
+            {% with movie=entry.movie %}
+                {% include 'movies/_movie_card.html' %}
+            {% endwith %}
+            <div class="added-date">Watched {{ entry.watched_at|date:"M d, Y g:i A" }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="icon">🕓</div>
+        <h3>No watch history</h3>
+        <p>Movies you view will show up here automatically.</p>
+        <a href="{% url 'movies:search' %}" class="btn btn-outline">Browse Movies</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

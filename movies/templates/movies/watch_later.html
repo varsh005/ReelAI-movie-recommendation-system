@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Watch Later - ReelAI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/movie.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+    <div class="page-header">
+        <h1>Watch Later</h1>
+        <p>Your saved queue &mdash; {{ items.count }} movie{{ items.count|pluralize }} waiting.</p>
+    </div>
+
+    {% if items %}
+    <div class="list-grid">
+        {% for item in items %}
+        <div class="list-card">
+            <div class="remove-form">
+                <form action="{% url 'movies:toggle_watch_later' item.movie.id %}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{% url 'movies:watch_later' %}">
+                    <button type="submit" class="remove-btn" title="Remove">✕</button>
+                </form>
+            </div>
+            {% with movie=item.movie %}
+                {% include 'movies/_movie_card.html' %}
+            {% endwith %}
+            <div class="added-date">Added {{ item.added_at|date:"M d, Y" }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="icon">🕐</div>
+        <h3>Your Watch Later list is empty</h3>
+        <p>Save movies you want to watch when you have time.</p>
+        <a href="{% url 'movies:search' %}" class="btn btn-outline">Browse Movies</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

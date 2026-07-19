@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My Profile - ReelAI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/auth.css' %}">{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+    <div class="profile-header">
+        <div class="profile-avatar-lg">
+            {% if user.profile.avatar %}
+                <img src="{{ user.profile.avatar_url }}" alt="{{ user.username }}">
+            {% else %}
+                {{ user.username|first|upper }}
+            {% endif %}
+        </div>
+        <div>
+            <h1>{{ user.first_name|default:user.username }}</h1>
+            <p>@{{ user.username }} &middot; {{ user.email }}</p>
+        </div>
+    </div>
+
+    <div class="profile-stats">
+        <div class="stat-card">
+            <div class="stat-num">{{ favorites_count }}</div>
+            <div class="stat-label">Favorites</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num">{{ watch_later_count }}</div>
+            <div class="stat-label">Watch Later</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num">{{ history_count }}</div>
+            <div class="stat-label">Movies Watched</div>
+        </div>
+    </div>
+
+    <div class="profile-form-card">
+        <div class="card-inner">
+            <h2>Edit Profile</h2>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ user_form.first_name.id_for_label }}">First name</label>
+                        {{ user_form.first_name }}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ user_form.last_name.id_for_label }}">Last name</label>
+                        {{ user_form.last_name }}
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="{{ user_form.email.id_for_label }}">Email</label>
+                    {{ user_form.email }}
+                </div>
+                <div class="form-group">
+                    <label for="{{ profile_form.bio.id_for_label }}">Bio</label>
+                    {{ profile_form.bio }}
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ profile_form.favorite_genre.id_for_label }}">Favorite Genre</label>
+                        {{ profile_form.favorite_genre }}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ profile_form.avatar.id_for_label }}">Avatar</label>
+                        {{ profile_form.avatar }}
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-accent">Save Changes</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

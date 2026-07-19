@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ movie.title }} - ReelAI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/home.css' %}"><link rel="stylesheet" href="{% static 'css/movie.css' %}">{% endblock %}
+
+{% block content %}
+<section class="details-hero" style="background-image: url('{{ movie.poster_url }}');">
+    <div class="details-content">
+        <div class="details-poster">
+            {% if movie.poster_url %}
+            <img src="{{ movie.poster_url }}" alt="{{ movie.title }}">
+            {% else %}
+            <img src="{% static 'images/default-poster.svg' %}" alt="{{ movie.title }}">
+            {% endif %}
+        </div>
+        <div class="details-info">
+            <h1 class="details-title">{{ movie.title }}</h1>
+            <div class="details-meta-row">
+                <span class="rating-badge">★ {{ movie.rating }} / 10</span>
+                <span>{{ movie.release_year }}</span>
+                <span>{{ movie.runtime }} min</span>
+                <span>{{ movie.language }}</span>
+            </div>
+            <div class="genre-tags">
+                {% for genre in movie.genre_list %}
+                <span class="genre-tag">{{ genre }}</span>
+                {% endfor %}
+            </div>
+            <p class="details-overview">{{ movie.overview }}</p>
+            <div class="details-actions">
+                {% if user.is_authenticated %}
+                <form action="{% url 'movies:toggle_favorite' movie.id %}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{% url 'movies:details' movie.id %}">
+                    <button type="submit" class="btn {% if is_favorite %}btn-accent{% else %}btn-secondary{% endif %}">
+                        {% if is_favorite %}♥ In Favorites{% else %}♡ Add to Favorites{% endif %}
+                    </button>
+                </form>
+                <form action="{% url 'movies:toggle_watch_later' movie.id %}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{% url 'movies:details' movie.id %}">
+                    <button type="submit" class="btn btn-outline">
+                        {% if is_watch_later %}✓ In Watch Later{% else %}+ Watch Later{% endif %}
+                    </button>
+                </form>
+                {% else %}
+                <a href="{% url 'accounts:login' %}" class="btn btn-secondary">Sign in to save</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="details-body">
+    <div class="crew-grid">
+        <div class="crew-block">
+            <h4>Director</h4>
+            <p>{{ movie.director|default:"—" }}</p>
+        </div>
+        <div class="crew-block">
+            <h4>Cast</h4>
+            <p>{{ movie.cast_list|join:", " }}</p>
+        </div>
+        <div class="crew-block">
+            <h4>Language</h4>
+            <p>{{ movie.language }}</p>
+        </div>
+        <div class="crew-block">
+            <h4>Release Year</h4>
+            <p>{{ movie.release_year }}</p>
+        </div>
+    </div>
+
+    {% if similar_movies %}
+    <h2 class="section-title">More Like This <span class="ai-badge">✨ AI Matched</span></h2>
+    <div class="similar-grid">
+        {% for movie in similar_movies %}
+            {% include 'movies/_movie_card.html' %}
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
