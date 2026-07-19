@@ -9,6 +9,12 @@ ReelAI is a full-stack Django web application that recommends movies using a **c
 
 ---
 
+## 🌐 Live Demo
+
+https://reelai-w1c2.onrender.com
+
+---
+
 ## ✨ Features
 
 | Feature | Description |
